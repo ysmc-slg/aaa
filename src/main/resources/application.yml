@@ -1,0 +1,41 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: troubleshoot-assistant
+  thymeleaf:
+    cache: false
+
+# 多数据源配置（生产环境请替换为真实连接，建议使用只读账号）
+troubleshoot:
+  playbooks:
+    location: classpath:playbooks/
+  datasource:
+    default: order-db
+    sources:
+      order-db:
+        url: jdbc:h2:mem:order_db;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false
+        username: sa
+        password:
+        driver-class-name: org.h2.Driver
+      payment-db:
+        url: jdbc:h2:mem:payment_db;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false
+        username: sa
+        password:
+        driver-class-name: org.h2.Driver
+      inventory-db:
+        url: jdbc:h2:mem:inventory_db;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false
+        username: sa
+        password:
+        driver-class-name: org.h2.Driver
+  llm:
+    enabled: false
+    # 接入真实 LLM 时配置，例如 OpenAI 兼容接口：
+    # api-url: https://api.deepseek.com/v1/chat/completions
+    # api-key: ${LLM_API_KEY:}
+    # model: deepseek-chat
+
+logging:
+  level:
+    com.troubleshoot: INFO

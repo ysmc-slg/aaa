@@ -1,0 +1,25 @@
+# 生产环境示例配置（通过 spring.profiles.active=prod 启用）
+troubleshoot:
+  datasource:
+    default: order-db
+    sources:
+      order-db:
+        url: jdbc:mysql://order-db-host:3306/order?useSSL=false&characterEncoding=utf8
+        username: readonly
+        password: ${ORDER_DB_PASSWORD}
+        driver-class-name: com.mysql.cj.jdbc.Driver
+      payment-db:
+        url: jdbc:mysql://payment-db-host:3306/payment?useSSL=false&characterEncoding=utf8
+        username: readonly
+        password: ${PAYMENT_DB_PASSWORD}
+        driver-class-name: com.mysql.cj.jdbc.Driver
+      inventory-db:
+        url: jdbc:mysql://inventory-db-host:3306/inventory?useSSL=false&characterEncoding=utf8
+        username: readonly
+        password: ${INVENTORY_DB_PASSWORD}
+        driver-class-name: com.mysql.cj.jdbc.Driver
+  llm:
+    enabled: true
+    api-url: ${LLM_API_URL}
+    api-key: ${LLM_API_KEY}
+    model: ${LLM_MODEL:deepseek-chat}

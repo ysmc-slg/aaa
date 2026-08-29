@@ -1,0 +1,48 @@
+id: payment-not-callback
+name: 支付成功但未回调
+description: 用户已付款但订单状态未更新，排查支付流水和订单状态
+trigger:
+  keywords:
+    - 支付成功
+    - 未回调
+    - 付了钱没更新
+  entity: orderId
+parameters:
+  - name: orderId
+    label: 订单号
+    type: text
+    required: true
+    placeholder: 例如 O20240829001
+steps:
+  - id: check_order
+    name: 查询订单状态
+    datasource: order-db
+    sql: |
+      SELECT order_id, status, amount, create_time, pay_time
+      FROM t_order
+      WHERE order_id = #{orderId}
+    on_empty: "订单不存在"
+    stop_on_empty: true
+
+  - id: check_payment
+    name: 查询支付流水
+    datasource: payment-db
+    sql: |
+      SELECT payment_id, status, amount, channel, create_time, callback_time
+      FROM t_payment
+      WHERE order_id = #{orderId}
+    on_empty: "未找到支付流水，用户可能未完成支付或支付渠道异常"
+
+conclusion_template: |
+  【支付回调排查结果】
+
+  订单号：${orderId}
+  订单状态：${check_order.status}
+  支付状态：${check_payment.status}
+  支付渠道：${check_payment.channel}
+  回调时间：${check_payment.callback_time}
+
+  初步判断：
+  - 支付 SUCCESS 但订单未 PAID → 回调处理异常，查支付回调消费队列
+  - 无支付流水 → 引导用户提供支付截图，核对渠道单号
+  - 支付 PENDING → 等待渠道回调或主动查询渠道

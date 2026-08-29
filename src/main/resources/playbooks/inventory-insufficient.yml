@@ -1,0 +1,43 @@
+id: inventory-insufficient
+name: 库存不足导致下单失败
+description: 下单失败提示库存不足，排查 SKU 库存和锁定库存
+trigger:
+  keywords:
+    - 库存不足
+    - 没货了
+    - 下单失败
+  entity: orderId
+parameters:
+  - name: orderId
+    label: 订单号
+    type: text
+    required: true
+steps:
+  - id: check_order_sku
+    name: 查询订单商品
+    datasource: inventory-db
+    sql: |
+      SELECT order_id, sku_id, quantity
+      FROM t_order_sku
+      WHERE order_id = #{orderId}
+    on_empty: "未找到订单关联商品"
+    stop_on_empty: true
+
+  - id: check_inventory
+    name: 查询 SKU 库存
+    datasource: inventory-db
+    sql: |
+      SELECT i.sku_id, i.sku_name, i.stock, i.locked_stock
+      FROM t_order_sku os
+      JOIN t_inventory i ON os.sku_id = i.sku_id
+      WHERE os.order_id = #{orderId}
+
+conclusion_template: |
+  【库存不足排查结果】
+
+  订单号：${orderId}
+  SKU：${check_inventory.sku_id}（${check_inventory.sku_name}）
+  可用库存：${check_inventory.stock}
+  锁定库存：${check_inventory.locked_stock}
+
+  建议：联系商品运营补货，或释放异常锁定库存后重试
