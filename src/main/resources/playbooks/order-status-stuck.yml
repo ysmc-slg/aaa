@@ -1,0 +1,43 @@
+id: order-status-stuck
+name: 订单状态卡住
+description: 订单长时间停留在某一状态未流转，排查订单和操作日志
+trigger:
+  keywords:
+    - 订单卡住
+    - 状态不更新
+    - 一直待发货
+  entity: orderId
+parameters:
+  - name: orderId
+    label: 订单号
+    type: text
+    required: true
+steps:
+  - id: check_order
+    name: 查询订单当前状态
+    datasource: order-db
+    sql: |
+      SELECT order_id, status, create_time, pay_time
+      FROM t_order
+      WHERE order_id = #{orderId}
+    on_empty: "订单不存在"
+    stop_on_empty: true
+
+  - id: check_order_log
+    name: 查询状态变更日志
+    datasource: order-db
+    sql: |
+      SELECT action, content, create_time
+      FROM t_order_log
+      WHERE order_id = #{orderId}
+      ORDER BY create_time DESC
+      LIMIT 30
+
+conclusion_template: |
+  【订单状态卡住排查结果】
+
+  订单号：${orderId}
+  当前状态：${check_order.status}
+  创建时间：${check_order.create_time}
+
+  建议：对比最后一条日志时间与当前时间，超过 SLA 则检查对应状态机的定时任务或 MQ 消费

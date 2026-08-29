@@ -1,0 +1,36 @@
+id: _template
+name: 【模板】新问题类型
+description: 复制此文件并重命名，按需修改步骤和 SQL
+trigger:
+  keywords:
+    - 关键词1
+    - 关键词2
+  entity: orderId
+parameters:
+  - name: orderId
+    label: 订单号
+    type: text
+    required: true
+    placeholder: 输入订单号
+steps:
+  - id: step1
+    name: 第一步：查询主表
+    datasource: order-db
+    sql: |
+      SELECT * FROM your_table WHERE order_id = #{orderId}
+    on_empty: "未找到相关记录"
+    stop_on_empty: true
+
+  - id: step2
+    name: 第二步：查询关联表
+    datasource: payment-db
+    when: "${step1.status} == 'PAID'"
+    sql: |
+      SELECT * FROM another_table WHERE order_id = #{orderId}
+
+conclusion_template: |
+  【排查结果】
+  订单号：${orderId}
+  状态：${step1.status}
+
+  建议：根据实际情况填写
